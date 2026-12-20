@@ -1,7 +1,3 @@
-<p align="center">
-    <img alt="AI System Design - Learn how to design AI systems built on LLMs, RAG, and AI Agents step by step" src="https://github.com/amitshekhariitbhu/ai-system-design/blob/main/assets/banner.png">
-</p>
-
 # AI System Design
 
 **AI System Design - A complete guide to learn AI System Design step by step - from LLM inference, GPUs, KV Cache, and caching to RAG, Vector Databases, AI Agents, MCP, Multi-Agent Systems, Voice AI, Guardrails, Evaluation, Observability, Cost Optimization, and a step-by-step framework to crack any AI System Design interview. Everything in one place, explained in simple words, with detailed blogs for every deep dive.**
@@ -22,32 +18,6 @@
 > - LLMOps Engineer
 > - Backend Engineer building AI products
 
----
-
-### Prepared and maintained by the **Founder** of [Outcome School](https://outcomeschool.com): Amit Shekhar
-
-### Follow Amit Shekhar
-
-- [X/Twitter](https://twitter.com/amitiitbhu)
-- [LinkedIn](https://www.linkedin.com/in/amit-shekhar-iitbhu)
-- [GitHub](https://github.com/amitshekhariitbhu)
-
-### Follow Outcome School
-
-- [YouTube](https://youtube.com/@OutcomeSchool)
-- [X/Twitter](https://x.com/outcome_school)
-- [LinkedIn](https://www.linkedin.com/company/outcomeschool)
-- [GitHub](https://github.com/OutcomeSchool)
-
-## I teach at Outcome School
-
-- [AI and Machine Learning](https://outcomeschool.com/program/ai-and-machine-learning)
-
----
-
-> **Note: AI System Design is moving very fast, so this guide will continue to grow as I write more blogs on new topics. Bookmark it and come back whenever you want a refresher. Keep learning.**
-
----
 
 ## Table of Contents
 
@@ -236,45 +206,15 @@
 - [AI System Design Key Concepts Glossary](#ai-system-design-key-concepts-glossary)
 - [AI System Design FAQs](#ai-system-design-faqs)
 - [License](#license)
-
-## About This AI System Design Guide
-
-In this guide, we will learn about AI System Design, the discipline of putting GPUs, inference servers, caches, vector databases, AI agents, gateways, guardrails, and evals together into one system that is fast, cheap, reliable, and safe. We will also see how an LLM actually runs on a GPU, how prefill and decode shape latency, how caching, routing, and batching cut the cost, how RAG and AI Agents are built for production, how we keep the system safe and measurable, and a step-by-step framework to solve any AI System Design problem in an interview or in real production.
-
-When we use a product like ChatGPT, Cursor, Perplexity, or Claude Code, we see a simple chat box and a streamed response. Behind that simple interface, there is a lot more happening - GPUs, inference servers, vector databases, agent loops, caches, gateways, guardrails, and a long list of design decisions that all have to work together.
-
-This guide is everything we need in one place. We start with the basics like tokens and the inference server, build up through hardware, prefill and decode, scaling, caching, RAG, agentic systems, multi-agent systems, multimodal and voice systems, safety, observability, evaluation, and inference optimization, and finish with a step-by-step framework to solve any AI System Design problem.
-
-Every section is:
-
-- **Written for beginners.** No jargon. No assumptions. Every term is explained before it is used.
-- **Practical.** Real numbers, real trade-offs, real tools, and real architecture diagrams.
-- **Connected to a deep dive.** Wherever a topic deserves more depth, we link to a detailed blog that explains it from the ground up.
-
-This guide focuses on the System Design side of AI. To learn the complete AI Engineering path - Machine Learning, Deep Learning, Transformers, LLMs, Fine-Tuning, RAG, AI Agents, and more - check out the [AI Engineering Course](https://github.com/amitshekhariitbhu/ai-engineering-course).
+- 
 
 ## What is AI System Design?
 
 **AI System Design is the discipline of designing the complete system around an AI model, especially a Large Language Model (LLM), so that it can serve real users in a way that is fast, cheap, reliable, safe, and measurable.**
 
-In simple words:
-
-**AI System Design = System Design + The new constraints of AI models.**
-
 The new constraints are GPUs, tokens, long and streamed responses, non-deterministic output, and a real cost on every single request. AI System Design is how we design caches, queues, databases, gateways, retrieval, agents, guardrails, and evals around these constraints.
 
 Let's say we want to build a customer support chatbot. Calling an LLM API in a script takes ten lines of code. But serving 100,000 users with an answer that starts in under a second, stays grounded in our own documents, never leaks private data, and fits within a monthly budget - that is AI System Design.
-
-## Who is This AI System Design Guide For?
-
-This AI System Design guide is for:
-
-- **Software Engineers** who want to move into AI Engineering.
-- **Backend, Mobile, and Frontend Developers** who want to build AI-powered products.
-- **Machine Learning Engineers and Data Scientists** who want to take models to production.
-- **Engineering Managers, Tech Leads, and Architects** who want to understand how modern AI systems are built.
-- **Students and freshers** who want to start a career in AI.
-- **Anyone preparing for AI System Design interviews**, AI Engineer interviews, and GenAI Engineer interviews.
 
 ## What Will We Learn in This AI System Design Guide?
 
@@ -298,12 +238,6 @@ In this AI System Design guide, we will learn:
 - **Inference optimization:** quantization, continuous batching, speculative decoding, test-time compute, Flash Attention, Mixture of Experts, distillation, and Grouped Query Attention.
 - **Interviews:** a step-by-step framework to solve any AI System Design problem, real-world case studies, and common AI System Design interview questions.
 
-## How to Use This AI System Design Guide
-
-- If we are new to AI System Design, we read it from top to bottom. Each section builds on top of the previous one.
-- If we are preparing for an interview, we read [How to Solve Any AI System Design Problem](#how-to-solve-any-ai-system-design-problem) first, and then come back to the building blocks.
-- If we want to go deep into any topic, we open the linked blog. Every linked blog explains one concept from the ground up.
-- After every section, we try to explain it to a friend in our own words. If we can explain it, we have learned it.
 
 ## AI System Design Learning Path
 
@@ -324,25 +258,13 @@ flowchart TD
     M --> N[How to Solve Any AI System Design Problem]
 ```
 
-I am **Amit Shekhar**, Founder @ [Outcome School](https://outcomeschool.com), I have taught and mentored many developers, and their efforts landed them high-paying tech jobs, helped many tech companies in solving their unique problems, and created many open-source libraries being used by top companies. I am passionate about sharing knowledge through open-source, blogs, and videos.
+### Why AI System Design matters
 
-I teach [AI and Machine Learning](https://outcomeschool.com/program/ai-and-machine-learning) at Outcome School.
-
-Let's get started.
-
-## Why study AI System Design?
-
-When most of us start with AI, we just pick an OpenAI or Anthropic API key, write a small script that calls the API, and get a response back. We feel that our AI app is built.
-
-For a small project or a personal demo, this is good enough.
-
-But the real world is very different.
-
-In the real world, an AI product serves millions of users. Each user sends long prompts. Each response is streamed token by token. Models are slow. GPUs are expensive. Costs add up fast. Hallucinations creep in. Latency matters.
-
-A single API call cannot handle all of this.
-
-To make our AI product reliable, fast, cheap, and safe, we have to think about many things together. This is where **AI System Design** comes into the picture.
+- For a small project or personal demo, a script that uses an OpenAI or Anthropic API key to send a request and get a response may be enough.
+- In production, AI products can serve millions of users. Users send long prompts, and responses stream token by token.
+- Models are slow, GPUs are expensive, costs rise quickly, hallucinations occur, and latency matters.
+- A single API call cannot handle all these challenges. **AI System Design** addresses them together to make AI products reliable, fast, cheap, and safe.
+- 
 
 ## How is AI System Design different from regular System Design?
 
@@ -361,41 +283,15 @@ So all the regular system design concepts (load balancers, caches, queues, datab
 
 ## LLM Recap
 
-Before we go into AI System Design, let's quickly recap what an LLM is.
+- **LLM (Large Language Model)** takes text as input and repeatedly predicts the next token until it completes the response. See [How does an LLM work?](https://outcomeschool.com/blog/large-language-model-llm)
+- [**Tokenization**](https://outcomeschool.com/blog/tokenization-in-llms) splits text into tokens, like breaking a chocolate bar into pieces. The model can process multiple input tokens at once. Most modern LLMs use [BPE (Byte Pair Encoding)](https://outcomeschool.com/blog/bpe-in-llms). An English token is roughly 4 characters. Depending on the tokenizer, `AI` and `Hello` can be 1 token each, `Bangalore` 2, and `ChatGPT` 2–3.
+- [**Autoregressive generation**](https://outcomeschool.com/blog/autoregressive-models) adds one token at a time and uses the updated sequence to predict the next token until generation stops. Simplified example → `I love` → `I love teaching` → `I love teaching AI`.
+- **Sampling** picks the next token from the probabilities the model assigns to possible tokens. [Temperature](https://outcomeschool.com/blog/how-does-temperature-control-llm-output) and [top-k and top-p sampling](https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work) control the choice. The same prompt can produce different outputs, a key difference between AI and traditional system design.
+- A [**Transformer**](https://outcomeschool.com/blog/decoding-transformer-architecture) stacks attention and feed-forward layers. Its **attention mechanism** uses [Query (Q), Key (K), and Value (V) vectors](https://outcomeschool.com/blog/math-behind-attention-qkv) to determine which previous tokens matter most for predicting the next one.
+- **API streaming** lets you send a prompt to OpenAI, Anthropic, or Google and receive the response as tokens are generated.
+- **LLM examples** include GPT-5.5, Claude Opus 4.8, Gemini 3.5, Llama 4, and Mistral.
+- Outcome School’s [AI and Machine Learning Program](https://outcomeschool.com/program/ai-and-machine-learning) covers tokenization, positional encodings, Q/K/V matrices, attention, Transformer architecture, KV Cache, Paged Attention, and Mixture of Experts from scratch.
 
-LLM stands for **Large Language Model**. It is a model that takes some text as input and predicts the next token. It does this again and again until the full response is generated. We have a detailed blog on [How does an LLM work?](https://outcomeschool.com/blog/large-language-model-llm).
-
-The text is not directly given to the model. It is first broken into smaller pieces called **tokens**. Think of it like a chocolate bar. The full bar is the sentence. Each small part we break off is a token. The model processes multiple tokens at a time. We have a detailed blog on [Tokenization in LLMs](https://outcomeschool.com/blog/tokenization-in-llms). Most modern LLMs use [BPE (Byte Pair Encoding)](https://outcomeschool.com/blog/bpe-in-llms) to do this tokenization. One token is roughly 4 characters in English. So short common words like "AI" or "Hello" are one token. Longer words like "Bangalore" are 2 tokens. Compound names like "ChatGPT" are 2 to 3 tokens depending on the tokenizer.
-
-LLMs generate text **one token at a time**. This is called [**autoregressive**](https://outcomeschool.com/blog/autoregressive-models) generation, which means the model keeps feeding its own output back as the new input. Let's say we give the model this input:
-
-```
-"I love"
-```
-
-The model looks at "I" and "love", and predicts the next token: "teaching". The full sequence becomes "I love teaching". The model now looks at "I", "love", and "teaching" and predicts the next token: "AI". The full sequence becomes "I love teaching AI". This process continues, one token at a time, until the model decides to stop.
-
-At every step, the model does not know the next token for sure. It gives a probability to every possible token, and then one token is picked. Settings like [Temperature](https://outcomeschool.com/blog/how-does-temperature-control-llm-output) and [Top-k and Top-p Sampling](https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work) control how this pick happens. This is also why the same prompt can give different outputs, which is one of the biggest reasons AI System Design is different from regular System Design.
-
-Internally, the LLM is a [Transformer](https://outcomeschool.com/blog/decoding-transformer-architecture) - a stack of attention and feed-forward layers. The single most important idea inside it is the **attention mechanism**, where each token converts itself into three vectors - **Query (Q)**, **Key (K)**, and **Value (V)** - and uses them to figure out which previous tokens matter most for predicting the next one. We have a detailed blog on the [math behind Attention - Q, K, and V](https://outcomeschool.com/blog/math-behind-attention-qkv) that goes into the math step by step.
-
-When we use an API like OpenAI, Anthropic, or Google, we send a prompt, and we get a streamed response back, one token at a time.
-
-Examples of LLMs: GPT-5.5, Claude Opus 4.8, Gemini 3.5, Llama 4, Mistral.
-
-If we want to go deep into LLM internals - tokenization, positional encodings, Q/K/V matrices, attention, transformer architecture, KV Cache, Paged Attention, Mixture of Experts - the [AI and Machine Learning Program](https://outcomeschool.com/program/ai-and-machine-learning) by Outcome School covers all of these from scratch.
-
-This is enough recap. Now, let's move to the actual System Design part.
-
-## The Big Picture
-
-Before we go into the details, let's understand the big picture.
-
-An AI system is just a regular system with one new component in the middle: the LLM. Everything else (load balancer, cache, database, queue) is still there. The LLM brings new constraints (slow, expensive, non-deterministic, streaming), and we have to design the rest of the system around those constraints.
-
-In short, **an AI system is a regular system with an LLM added in the middle, plus smarter caching, streaming, cost tracking, safety, and evals built around it.**
-
-If we keep this in mind, every AI architecture decision becomes easy to reason about.
 
 ## Inference Server
 
