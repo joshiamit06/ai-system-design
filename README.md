@@ -349,12 +349,12 @@ Now, we know which inference engine to use based on our use case.
 
 ## AI Hardware: GPU, TPU, and LPU
 
-The inference engine is the software. But the software runs on a chip, and the chip decides a lot of our speed and our cost. So, before jumping into latency, we must know the three chips that come up again and again in AI System Design.
+<mark>The inference engine is the software</mark>. But the software runs on a chip, and the chip decides a lot of our speed and our cost. So, before jumping into latency, we must know the three chips that come up again and again in AI System Design.
 
 - A **CPU** is a general worker. It can do almost anything, but it does only a few things at a time.
-- A **[GPU](https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning)** is a huge team of workers. It was made for graphics, and later we found that it is also very good at the heavy parallel math that machine learning needs. This is why NVIDIA powers almost all of modern AI.
-- A **[TPU](https://outcomeschool.com/blog/how-does-a-google-tpu-work)** (Tensor Processing Unit) is Google's own chip built for one main job: doing the math that machine learning needs, and doing it very fast. **TPU = Tensor + Processing + Unit**, where a tensor is just a grid of numbers.
-- An **[LPU](https://outcomeschool.com/blog/how-does-an-lpu-work)** (Language Processing Unit) is a specialist chip, introduced by Groq, built for one single job: running a large language model that is already trained, and producing text as fast as possible.
+- A **[GPU](https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning)** is a huge team of workers. <mark>.It was made for graphics, and later we found that it is also very good at the heavy parallel math that machine learning needs. This is why NVIDIA powers almost all of modern AI.</mark>.
+- A **[TPU](https://outcomeschool.com/blog/how-does-a-google-tpu-work)** (Tensor Processing Unit) <mark>.is Google's own chip built for one main job: doing the math that machine learning needs, and doing it very fast.</mark>. **TPU = Tensor + Processing + Unit**, where a tensor is just a grid of numbers.
+- An **[LPU](https://outcomeschool.com/blog/how-does-an-lpu-work)** (Language Processing Unit) <mark>.is a specialist chip, introduced by Groq, built for one single job: running a large language model that is already trained, and producing text as fast as possible.</mark>.
 
 Here, the most important lesson is this: **while an LLM writes the answer, the bottleneck is memory, not math.** To produce every single token, the chip must read the full model weights from memory. A GPU keeps the weights in HBM (High Bandwidth Memory), which sits next to the chip. An LPU keeps the weights in SRAM, inside the chip itself, so the data does not have to travel.
 
@@ -388,7 +388,7 @@ In AI, we have the same metrics, but we add a few new ones because of how LLMs g
 
 ### Time to First Token (TTFT)
 
-This is the time it takes from sending the prompt to receiving the very first token back.
+<mark>.This is the time it takes from sending the prompt to receiving the very first token back.</mark>.
 
 Example: We send "Tell me a story" to ChatGPT. It takes 800 ms before the first word "Once" appears on screen. TTFT is 800 ms.
 
@@ -396,7 +396,7 @@ This matters a lot for user experience. If the first token shows up fast, the us
 
 ### Tokens per Second (TPS)
 
-This is the speed at which the model generates tokens after the first one.
+<mark>.This is the speed at which the model generates tokens after the first one.</mark>.
 
 Example: After the first token shows up, the model generates 50 tokens per second. So a 500-token response takes 10 seconds to fully appear.
 
@@ -406,11 +406,11 @@ The same speed is often measured the other way around, as **TPOT (Time Per Outpu
 
 ### Throughput
 
-This is the total number of tokens the inference server can produce per second across all users.
+<mark>.This is the total number of tokens the inference server can produce per second across all users.</mark>
 
 Example: If 100 users are using the system at the same time, and each one is getting 20 tokens per second, the total throughput is 2000 tokens per second.
 
-A good AI system has:
+<mark>.A good AI system has:</mark>.
 
 - Low TTFT (so the user sees the response fast)
 - High TPS (so the response finishes fast)
@@ -420,7 +420,7 @@ These three are in tension with each other. If we batch many requests together, 
 
 ### Cost per Token
 
-Every request costs money based on the number of tokens.
+<mark>.Every request costs money based on the number of tokens.</mark>.
 
 Modern LLM APIs now bill on three categories of tokens:
 
@@ -442,10 +442,10 @@ In AI System Design, we watch cost the same way we watch latency. Every dashboar
 
 In short:
 
-- **TTFT** measures how fast the first token arrives.
-- **TPS** measures how fast the rest of the tokens arrive.
-- **Throughput** measures how many users we can serve at the same time.
-- **Cost per token** measures how much we pay for each request.
+- <mark>**TTFT** measures how fast the first token arrives.</mark>.
+- <mark>**TPS** measures how fast the rest of the tokens arrive.</mark>.
+- <mark>**Throughput** measures how many users we can serve at the same time.</mark>.
+- <mark>**Cost per token** measures how much we pay for each request.</mark>.
 
 ## Prefill and Decode: The Two Phases of LLM Inference
 
