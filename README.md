@@ -670,9 +670,11 @@ So in AI, auto scaling is slower and more careful. We always keep extra capacity
 
 In AI System Design interviews, we estimate three things:
 
+<mark>
 1. Token Estimation
 2. GPU Estimation
 3. Storage Estimation (for vector DB, embeddings, logs)
+<mark>
 
 Let's take an example. We are building a ChatGPT-like product. Suppose we have 10 million daily active users, and each user has 5 conversations per day with an average of 2000 input tokens and 500 output tokens per conversation.
 
