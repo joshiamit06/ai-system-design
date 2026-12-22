@@ -528,10 +528,10 @@ At large scale, we can go one step further. So, here comes [**Prefill-Decode Dis
 
 In simple words, we have one group of GPUs whose only job is to read prompts, and another group of GPUs whose only job is to write answers. There are four main parts:
 
-- **Router:** Receives every request and decides which prefill worker and which decode worker will handle it.
-- **Prefill workers:** GPUs that only do prefill. They process the prompt, produce the first token, and build the KV Cache. They are tuned for heavy compute.
-- **Decode workers:** GPUs that only do decode. They receive the KV Cache and generate the answer one token at a time. They are tuned for fast memory access.
-- **KV Cache transfer:** The bridge between the two. The prefill worker sends the KV Cache to the decode worker over a very fast connection like NVLink, InfiniBand, or RDMA.
+- **Router:** <mark>Receives every request and decides which prefill worker and which decode worker will handle it.</mark>
+- **Prefill workers:** <mark>GPUs that only do prefill. They process the prompt, produce the first token, and build the KV Cache. They are tuned for heavy compute.</mark>
+- **Decode workers:** <mark>GPUs that only do decode. They receive the KV Cache and generate the answer one token at a time.</mark> They are tuned for fast memory access.
+- **KV Cache transfer:** <mark>The bridge between the two. The prefill worker sends the KV Cache to the decode worker over a very fast connection like NVLink, InfiniBand, or RDMA.</mark>
 
 The flow looks like below:
 
@@ -658,11 +658,13 @@ This is similar to regular auto scaling, but with one big difference.
 
 In regular auto scaling, we add a new EC2 instance (a virtual server on AWS) when CPU usage crosses a threshold. This takes 30 seconds to 2 minutes. We have a detailed blog on [Docker vs Kubernetes](https://outcomeschool.com/blog/docker-vs-kubernetes) that explains how Kubernetes runs containers across many servers and scales them up and down based on the load.
 
+<mark>
 In AI, when we add a new inference server, the GPU has to load the model first. A 70B model can take anywhere from 1 to 10 minutes to load into GPU memory, depending on whether the weights live on local SSD, network storage, or remote object storage. So we cannot just spin up a new GPU when traffic suddenly spikes.
 
 So, here comes the **warm pool** to the rescue. We keep some inference servers always warm (always running, model already loaded). When traffic spikes, we route to these warm pools first, and in the background, we spin up more machines.
 
 So in AI, auto scaling is slower and more careful. We always keep extra capacity ready because cold starts are very expensive.
+</mark>
 
 ## Back-of-the-envelope Estimation for AI
 
