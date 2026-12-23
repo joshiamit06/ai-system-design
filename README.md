@@ -721,17 +721,17 @@ Because LLM requests are not equal. One request can take 1 second (short answer)
 
 So in AI, we use smarter load balancing.
 
-### Least Outstanding Tokens
+### <mark> Least Outstanding Tokens </mark>
 
 The load balancer tracks how many tokens each server is currently generating. The next request goes to the server with the fewest outstanding tokens. This is much more accurate than counting connections.
 
-### Prefix-Aware Routing
+### <mark> Prefix-Aware Routing </mark>
 
 When two requests share a long common prefix (like a long system prompt), routing them to the same server is faster because the [KV cache](https://outcomeschool.com/blog/kv-cache-in-llms) (we will learn about this soon) for that prefix is already warm.
 
 Example: A coding assistant has the same 5000-token system prompt for every request. If we route all requests to different servers, each server has to recompute that prefix from scratch. If we route them to the same server, the prefix is already cached.
 
-### Sticky Sessions
+### <mark>  Sticky Sessions </mark>
 
 For a long conversation with the same user, we sometimes want to send all requests of that user to the same server, so the conversation history stays warm in cache.
 
@@ -843,22 +843,21 @@ So, based on our use case:
 **Note:** GQA ([Grouped Query Attention](https://outcomeschool.com/blog/grouped-query-attention)) and MQA (Multi-Query Attention) let many attention heads share the same Keys and Values, and MLA ([Multi-head Latent Attention](https://outcomeschool.com/blog/multi-head-latent-attention-mla)) stores a small compressed vector per token instead of the full Keys and Values. We will see GQA in detail in Inference Optimization.
 
 These approaches can be combined. A smaller KV Cache means more users per GPU, longer contexts, and faster decode, and that too without buying a bigger GPU.
-
 ### Prompt Cache
 
-Many apps send the same long [system prompt](https://outcomeschool.com/blog/system-prompt) with every request.
+A customer support bot may send the same 3,000-token [system prompt](https://outcomeschool.com/blog/system-prompt) with every user message. The system prompt tells the bot what rules to follow.
 
-Example: A customer support bot has a 3000-token system prompt that explains the rules. Every user message goes with this same system prompt.
-
-Without prompt cache, the inference server processes those 3000 tokens for every single request.
-
-With [prompt cache](https://outcomeschool.com/blog/how-does-prompt-caching-work), the inference server processes the system prompt once and stores the result. For the next request with the same prompt, it reuses the stored result and only processes the new user message.
-
-What is actually stored is the KV Cache of that shared beginning, which is called the **prefix**. This is why prompt caching is also called **prefix caching**, and why it cuts the prefill work and the TTFT. It is like a teacher who writes the same long instructions on the board at the start of every class. Instead of rewriting them each time, the teacher keeps a photo of the board and reuses it.
-
-**Note:** Prompt caching only helps when requests share the exact same beginning. So, we must put the fixed parts (system prompt, tool definitions, long documents) at the start of the prompt, and the changing parts (the user message) at the end.
-
-Both OpenAI and Anthropic support prompt caching. It can cut input cost by up to 90% and reduce TTFT massively. It makes our life easy.
+- **Without caching**, the inference server processes all 3,000 system tokens again for every request.
+- 
+- **With [prompt caching](https://outcomeschool.com/blog/how-does-prompt-caching-work)**, the server processes the shared beginning of the prompt once and saves its Key and Value vectors (**KV cache**). On a cache hit, it reuses those vectors, processes the new user message, and generates a fresh answer. The shared beginning is called the **prefix**, so this is also called **prefix caching**.
+- 
+- **The LLM is still stateless.** Each request still includes the system prompt. The server remembers the work it already did on that prompt. Think of a teacher reusing a photo of the instructions on the board instead of writing them again for every class.
+- 
+- **Faster first token.** Reusing the prefix saves GPU work during **prefill**, when the model processes the input. This can reduce **TTFT (time to first token)**.
+- 
+- **Lower cost.** If you host the model yourself, you save GPU work. APIs like OpenAI and Anthropic can also charge less for cached input. With 3,000 cached system tokens and 100 new user tokens, you still send **3,100 input tokens**. On a cache hit, 3,000 can be billed at the lower cached rate and 100 at the regular rate. The cached portion can cost up to **90% less**, depending on the provider and model. Output tokens are billed as usual.
+- 
+- **Put fixed content first.** Requests must share the exact same beginning to reuse the cache. Put system instructions, tool definitions, and shared documents first. Put changing content, like the user message, last.
 
 ### Semantic Cache
 
@@ -871,7 +870,7 @@ Suppose two users ask:
 
 These are different sentences but mean the same thing. In a regular cache, we would call the LLM twice because the input strings are different.
 
-In a [semantic cache](https://outcomeschool.com/blog/how-does-semantic-caching-work), we convert each query into an embedding (a vector). We store the embedding and the response. When a new query comes in, we convert it to an embedding and search for similar embeddings in the cache. If we find a close match, we return the cached response without calling the LLM.
+<mark> In a [semantic cache](https://outcomeschool.com/blog/how-does-semantic-caching-work), we convert each query into an embedding (a vector). We store the embedding and the response. When a new query comes in, we convert it to an embedding and search for similar embeddings in the cache. If we find a close match, we return the cached response without calling the LLM. </mark>
 
 This saves cost and latency.
 
@@ -897,12 +896,12 @@ We cache the embeddings of common queries and documents in Redis or any key-valu
 Next time we see the same text, we read the embedding from cache instead of recomputing it.
 
 In short:
-
+<mark>
 - **KV Cache** speeds up the next-token generation inside one request.
 - **Prompt Cache** speeds up repeated long prompts across requests.
 - **Semantic Cache** skips the LLM call entirely when a similar question was answered before.
 - **Embedding Cache** skips the embedding model when the same text is seen again.
-
+</mark>
 ## LLM Routing (Model Routing)
 
 In production AI, we rarely use one single model.
