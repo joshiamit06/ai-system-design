@@ -896,12 +896,12 @@ We cache the embeddings of common queries and documents in Redis or any key-valu
 Next time we see the same text, we read the embedding from cache instead of recomputing it.
 
 In short:
-<mark>
-- **KV Cache** speeds up the next-token generation inside one request.
-- **Prompt Cache** speeds up repeated long prompts across requests.
-- **Semantic Cache** skips the LLM call entirely when a similar question was answered before.
-- **Embedding Cache** skips the embedding model when the same text is seen again.
-</mark>
+
+- **KV Cache** <mark>speeds up the next-token generation inside one request..</mark>
+- **Prompt Cache** <mark>speeds up repeated long prompts across requests..</mark>
+- **Semantic Cache** <mark>skips the LLM call entirely when a similar question was answered before..</mark>
+- **Embedding Cache** <mark>skips the embedding model when the same text is seen again.</mark>
+
 ## LLM Routing (Model Routing)
 
 In production AI, we rarely use one single model.
@@ -938,7 +938,7 @@ The high-level picture looks like below:
         +----------+ +----------+ +----------+
 ```
 
-A model router is just a regular function, a classifier, or a tiny model that runs before the actual LLM call. It can save 50% to 70% of cost without hurting quality much.
+<mark>A model router is just a regular function, a classifier, or a tiny model that runs before the actual LLM call. It can save 50% to 70% of cost without hurting quality much.</mark>
 
 **Note:** The router itself must be very fast. A good rule of thumb is to keep the router's own latency under 10 percent of the chosen LLM's latency. If the chosen LLM takes 1 second, the router should add at most 100 ms.
 
@@ -963,7 +963,7 @@ def cascade(query: str) -> str:
     return frontier_llm(query)
 ```
 
-Here, each step either returns the answer or escalates to the next LLM. The `is_confident` check can be a self-rating from the LLM, a verifier model, or a simple heuristic like the presence of "I do not know". Another option is the average logprob of the answer tokens, which tells us how sure the LLM was. We have a detailed blog on [What are Log Probabilities (Logprobs) in LLMs?](https://outcomeschool.com/blog/logprobs-in-llms) that explains this. Most queries get solved by the cheapest LLM. The hard queries pay for two or three calls.
+<mark>Here, each step either returns the answer or escalates to the next LLM. The `is_confident` check can be a self-rating from the LLM, a verifier model, or a simple heuristic like the presence of "I do not know". Another option is the average logprob of the answer tokens, which tells us how sure the LLM was. We have a detailed blog on [What are Log Probabilities (Logprobs) in LLMs?](https://outcomeschool.com/blog/logprobs-in-llms) that explains this. Most queries get solved by the cheapest LLM. The hard queries pay for two or three calls.</mark>
 
 Let me tabulate the differences between the routing strategies for your better understanding so that you can decide which one to use based on your use case.
 
@@ -975,9 +975,9 @@ Let me tabulate the differences between the routing strategies for your better u
 | LLM-as-Router    | Medium               | Medium            | High        | No             |
 | Cascade          | Slow on hard queries | Lowest on average | High        | No             |
 
-There is no clear winner here. For a small system with a few clear query types, rule-based is enough. For a large product with mixed queries, cascade or LLM-as-router works better.
+<mark>There is no clear winner here. For a small system with a few clear query types, rule-based is enough. For a large product with mixed queries, cascade or LLM-as-router works better.</mark>
 
-Common mistakes to avoid:
+<mark>Common mistakes to avoid:</mark>
 
 - **The router is too heavy.** Using a frontier LLM as the router can cost more than it saves.
 - **No fallback path.** If the chosen LLM fails or times out, always fall back to another one.
