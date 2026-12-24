@@ -992,7 +992,7 @@ Tools like OpenRouter provide model routing as a service.
 
 Regular databases store rows and columns. They are good for exact-match queries.
 
-But in AI, we deal with embeddings. An [**embedding**](https://outcomeschool.com/blog/what-are-embeddings) is a long list of numbers (typically 768, 1024, 1536, or 3072 numbers depending on the model) that represents a piece of text in a way that captures its meaning. Two pieces of text that mean similar things get numbers that sit close together. This is what lets us do [**Semantic Search**](https://outcomeschool.com/blog/how-does-semantic-search-work), which means searching by meaning instead of by exact words. Images can be turned into embeddings too, and we have a detailed blog on [how Image Embeddings work](https://outcomeschool.com/blog/how-do-image-embeddings-work).
+But in AI, we deal with embeddings. <mark>An [**embedding**](https://outcomeschool.com/blog/what-are-embeddings) is a long list of numbers (typically 768, 1024, 1536, or 3072 numbers depending on the model) that represents a piece of text in a way that captures its meaning</mark>. Two pieces of text that mean similar things get numbers that sit close together. This is what lets us do <mark>[**Semantic Search**](https://outcomeschool.com/blog/how-does-semantic-search-work), which means searching by meaning instead of by exact words</mark>. Images can be turned into embeddings too, and we have a detailed blog on [how Image Embeddings work](https://outcomeschool.com/blog/how-do-image-embeddings-work).
 
 When we want to find similar pieces of text, we cannot use SQL `WHERE`. We have to compute the similarity between two embeddings using a math formula like [**cosine similarity**](https://outcomeschool.com/blog/cosine-similarity) (which measures how close the two vectors point in the same direction) or **dot product** (which multiplies and sums the numbers in the two vectors). Both give a single similarity score we can sort by.
 
@@ -1000,14 +1000,14 @@ A normal database is too slow for this. So we use a [**Vector Database**](https:
 
 A Vector DB is specially built to:
 
-- Store embeddings
-- Search for the most similar embeddings to a given query, very fast
+- <mark>Store embeddings</mark>
+- <mark>Search for the most similar embeddings to a given query, very fast</mark>
 
 Examples of Vector DBs: Pinecone, Weaviate, Qdrant, Chroma. Some regular databases also have vector support: PostgreSQL with pgvector, MongoDB, and Redis.
 
 Internally, Vector DBs use special algorithms called **vector indexes** to make similarity search fast even with millions or billions of vectors.
 
-Comparing the query with every single stored vector one by one is exact, but far too slow at scale. So, vector indexes use [**Approximate Nearest Neighbor (ANN) search**](https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work). ANN gives up a tiny bit of accuracy to become thousands of times faster. It finds vectors that are almost certainly the closest, without checking all of them.
+Comparing the query with every single stored vector one by one is exact, but far too slow at scale. So, <mark>vector indexes use [**Approximate Nearest Neighbor (ANN) search**](https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work).</mark> ANN gives up a tiny bit of accuracy to become thousands of times faster. It finds vectors that are almost certainly the closest, without checking all of them.
 
 ### Vector Index Types
 
@@ -1045,14 +1045,14 @@ We have a detailed blog on [How does RAG work?](https://outcomeschool.com/blog/r
 
 Let's see the flow.
 
-**Step 1: Indexing (offline, done once)**
+**Step 1: <mark>Indexing (offline, done once)</mark>**
 
 - We take all our documents (PDFs, web pages, knowledge base).
 - We chunk them into smaller pieces (say 500 tokens each).
 - We compute the embedding of each chunk using an embedding model.
 - We store all these embeddings in a Vector DB along with the original text.
 
-**Step 2: Query time (online, done for every user query)**
+**Step 2: <mark>Query time (online, done for every user query)</mark>**
 
 - User asks "What is the refund policy?"
 - We compute the embedding of the question.
@@ -1089,7 +1089,7 @@ Now, let's discuss the part that most RAG tutorials skip: getting clean text out
 
 If we feed messy text into the pipeline, no amount of clever retrieval can save us. The model can only answer from what it was given.
 
-A real document parsing pipeline does the following:
+<mark>A real document parsing pipeline does the following:</mark>
 
 - **Format detection:** Figure out what kind of file this is (PDF, image, HTML, DOCX, audio, etc.).
 - **Layout-aware parsing:** Preserve headings, lists, columns, and reading order. A two-column PDF naively flattened becomes nonsense.
@@ -1100,9 +1100,9 @@ A real document parsing pipeline does the following:
 
 A common pattern is **confidence-based routing**: high-confidence parses flow straight through, medium-confidence get flagged for spot-check, low-confidence go to manual review.
 
-Tools used: Unstructured, LlamaParse, Mistral OCR, Nemotron Doc Pipeline, AWS Textract, Azure Document Intelligence.
+Tools used: <mark>Unstructured, LlamaParse, Mistral OCR, Nemotron Doc Pipeline, AWS Textract, Azure Document Intelligence.</mark>
 
-In real RAG projects, 60% to 80% of the engineering effort goes into this step. We must build the document pipeline with the same care we give to the LLM call itself.
+<mark>In real RAG projects, 60% to 80% of the engineering effort goes into this step. We must build the document pipeline with the same care we give to the LLM call itself.</mark>
 
 ### Chunking Strategies
 
@@ -1112,11 +1112,11 @@ If chunks are too big, the LLM gets too much noise. If chunks are too small, we 
 
 Common chunking strategies:
 
-- **Fixed-size chunking:** Cut every 500 tokens. Simple but breaks sentences in the middle.
-- **Sentence-based chunking:** Cut at sentence boundaries. Better for natural reading.
-- **Recursive chunking:** Try to cut on big breaks first (paragraph), then medium (sentence), then small (word).
-- **Semantic chunking:** Use embeddings to detect topic shifts and cut there. Best quality but slowest.
-- **Document-structure chunking:** For code, cut at function boundaries. For markdown, cut at headings.
+- **<mark>Fixed-size chunking:</mark>** Cut every 500 tokens. Simple but breaks sentences in the middle.
+- **<mark>Sentence-based chunking:</mark>** Cut at sentence boundaries. Better for natural reading.
+- **<mark>Recursive chunking:</mark>** Try to cut on big breaks first (paragraph), then medium (sentence), then small (word).
+- **<mark>Semantic chunking:</mark>** Use embeddings to detect topic shifts and cut there. Best quality but slowest.
+- **<mark>Document-structure chunking:</mark>** For code, cut at function boundaries. For markdown, cut at headings.
 
 **Chunk overlap** means we repeat the last few lines of one chunk at the start of the next chunk, so that an idea cut at the boundary still appears whole in at least one chunk. A common setting is an overlap of about 10 to 20 percent of the chunk size. So, for a chunk of 500 tokens, an overlap of 50 to 100 tokens works well.
 
@@ -1138,9 +1138,9 @@ For exact-match, the old keyword search ([**BM25**](https://outcomeschool.com/bl
 
 BM25 is a sparse method: one position per word, almost all zeros. Vector search uses dense embeddings: a fixed number of positions, all non-zero. We have a detailed blog on [How do sparse and dense embeddings differ?](https://outcomeschool.com/blog/sparse-vs-dense-embeddings)
 
-So in production RAG, we use [**Hybrid Search**](https://outcomeschool.com/blog/how-does-hybrid-search-work): run both vector search and BM25, combine the scores, and return the best results from both.
+<mark>So in production RAG, we use [**Hybrid Search**](https://outcomeschool.com/blog/how-does-hybrid-search-work): run both vector search and BM25, combine the scores, and return the best results from both.</mark>
 
-The two lists have scores on different scales, so we cannot just add them. A popular way to merge them is **Reciprocal Rank Fusion (RRF)**, which ignores the raw scores and only uses the position of each chunk in each list. A chunk that ranks high in both lists ends up at the top.
+Vector and BM25 results have scores on different scales, so we cannot just add them. <mark>A popular way to merge them is **Reciprocal Rank Fusion (RRF)**,</mark> which ignores the raw scores and only uses the position of each chunk in each list. A chunk that ranks high in both lists ends up at the top.
 
 Tools like Elasticsearch, OpenSearch, Weaviate, and Qdrant support hybrid search natively.
 
@@ -1175,7 +1175,7 @@ HyDE is not the only way to transform the query. With **Query Rewriting**, an LL
 
 The first retrieval is fast but not very accurate. We pull, say, the top 50 chunks. Then we use a smaller, slower, but very accurate model called a [**reranker**](https://outcomeschool.com/blog/how-does-a-reranker-work) to score these 50 chunks again. We keep only the top 5.
 
-A reranker is usually a **cross-encoder** model. The difference from regular vector search is simple. Vector search encodes the question and the chunk separately and then compares the two vectors - this is fast but a bit shallow. A cross-encoder feeds the question and the chunk together into the model and produces a single relevance score - this is slower but much more accurate because the model can directly compare the words in the question against the words in the chunk.
+<mark>A reranker is usually a **cross-encoder** model</mark>. The difference from regular vector search is simple. Vector search encodes the question and the chunk separately and then compares the two vectors - this is fast but a bit shallow. A cross-encoder feeds the question and the chunk together into the model and produces a single relevance score - this is slower but much more accurate because the model can directly compare the words in the question against the words in the chunk.
 
 The two-stage funnel looks like below:
 
@@ -1206,7 +1206,7 @@ This two-stage retrieval (cheap retrieval + accurate reranking) is the standard 
 
 Examples of rerankers: Cohere Rerank, BGE Reranker, Jina Reranker.
 
-A reranker is one of the simplest changes that gives a big jump in RAG quality. It also helps with the Lost in the Middle problem (we will see it soon), because sending 5 good chunks is better than sending 50 average ones.
+<mark>A reranker is one of the simplest changes that gives a big jump in RAG quality. It also helps with the Lost in the Middle problem (we will see it soon), because sending 5 good chunks is better than sending 50 average ones.</mark>
 
 ### ColBERT and Late Interaction
 
@@ -1241,9 +1241,9 @@ The price is storage. A 100-token passage needs 100 vectors instead of 1, which 
 
 ### Agentic RAG
 
-Standard RAG works for simple questions. But the moment the question gets harder, it breaks down. The librarian only knows how to match words. The librarian cannot think, cannot ask follow-up questions, and cannot decide where to look.
+<mark>Standard RAG works for simple questions. But the moment the question gets harder, it breaks down. The librarian only knows how to match words. The librarian cannot think, cannot ask follow-up questions, and cannot decide where to look.</mark>
 
-Standard RAG fails when:
+<mark>Standard RAG fails when:</mark>
 
 - **Multi-hop questions:** "What was the Q4 revenue of the company that acquired Acme in 2023?" - one retrieval cannot answer this.
 - **Ambiguous queries:** "What about the new policy?" - the system has no idea which policy.
@@ -1254,9 +1254,9 @@ So, here comes [**Agentic RAG**](https://outcomeschool.com/blog/agentic-rag) to 
 
 In simple words:
 
-**Agentic RAG = RAG + an AI Agent that controls the retrieval steps.**
+**<mark>Agentic RAG = RAG + an AI Agent that controls the retrieval steps.</mark>**
 
-In Agentic RAG, the agent decides every step:
+<mark>In Agentic RAG, the agent decides every step:</mark>
 
 - Does this question even need retrieval?
 - Which tool or data source should we use?
@@ -1301,7 +1301,7 @@ User Question
 
 Common patterns of Agentic RAG: **[ReAct-style RAG](https://outcomeschool.com/blog/react-agent)** (think, act, observe loop), **Self-RAG** (the agent grades its own retrievals), and **Corrective RAG (CRAG)** (the agent recommends a fallback source when the main retrieval is bad).
 
-The trade-off is real: Agentic RAG has higher latency, higher cost, and is harder to debug. We use Agentic RAG only when standard RAG cannot do the job.
+<mark>The trade-off is real: Agentic RAG has higher latency, higher cost, and is harder to debug. We use Agentic RAG only when standard RAG cannot do the job.</mark>
 
 Let me tabulate the differences between Standard RAG and Agentic RAG for your better understanding so that you can decide which one to use based on your use case.
 
