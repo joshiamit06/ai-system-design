@@ -2787,26 +2787,19 @@ In AI systems, we monitor a lot more:
 
 Observability tools for AI: Langfuse, Helicone, Arize Phoenix, LangSmith, Weights & Biases.
 
-These tools log every LLM call along with the prompt, response, latency, cost, and any tool calls. We can then drill down into a single user session and see exactly what happened.
+<mark>These tools log every LLM call along with the prompt, response, latency, cost, and any tool calls. We can then drill down into a single user session and see exactly what happened.</mark>
 
 This is much more detailed than regular **APM (Application Performance Monitoring)** tools. In AI, we have to log the actual prompts and responses (with proper privacy) because that is the only way to debug a hallucination.
 
-For AI Agents, this becomes even more important, because one user request can turn into dozens of LLM calls and tool calls. [**AI Agent Observability**](https://outcomeschool.com/blog/ai-agent-observability) **is the practice of recording and understanding everything an AI Agent does internally, step by step, so that we can see why it behaved the way it did.** It is built on two words:
+For AI Agents, this becomes even more important, because one user request can turn into dozens of LLM calls and tool calls. [**AI Agent Observability**](https://outcomeschool.com/blog/ai-agent-observability) **is the practice of recording and understanding everything an AI Agent does internally, step by step, so that we can see why it behaved the way it did.**
 
-- **A span is a record of one single step or operation inside the agent.**
-- **A trace is the complete record of one full run of the agent, made up of many spans.**
-
-Let's say a user asks a flight booking agent to book a flight. That full run is one **trace**. Inside it, each step is a **span**: receive the request, the LLM decides to search, call the flight search tool, read the results, the LLM picks the cheapest flight, call the booking tool, return the confirmation. Each span records the input, the output, the time taken, the tokens, and any error. Spans can be nested, so the trace becomes a tree that shows the full structure of the agent's work.
-
-When something goes wrong, we open the trace and see exactly which step failed and why. The industry standard for this is **OpenTelemetry**, and most AI observability tools support it.
-
-**Note:** Observability tells us what the agent did. Evaluation tells us how good it was. Observability comes first and gives us the raw data. Evaluation then uses that data to score the system.
+**Note:**<mark> Observability tells us what the agent did. Evaluation tells us how good it was. Observability comes first and gives us the raw data. Evaluation then uses that data to score the system.</mark>
 
 ## Evaluation Pipeline
 
-In regular software, we run unit tests. They are deterministic. Same input, same output.
+<mark>In regular software, we run unit tests. They are deterministic. Same input, same output.</mark>
 
-In AI, we cannot do that. The same prompt can give different outputs. So we run **evals** (evaluations).
+<mark>In AI, we cannot do that. The same prompt can give different outputs. So we run **evals** (evaluations).</mark>
 
 [**LLM Evaluation**](https://outcomeschool.com/blog/llm-evaluation) **is the process of measuring how well a Large Language Model performs on the tasks we expect it to do.**
 
@@ -2815,14 +2808,14 @@ An eval is a test that:
 - Runs a prompt against the model
 - Scores the output against an expected answer or some quality metric
 
-Types of evals:
+<mark>Types of evals:</mark>
 
 - **Exact match:** For fact-based questions where the answer is known.
 - **[LLM-as-a-judge](https://outcomeschool.com/blog/llm-as-a-judge):** We use a stronger LLM to grade the output of our LLM.
 - **Human eval:** A human reads the output and rates it. Slow but most reliable.
 - **Code-based eval:** For code generation, run the generated code and check if tests pass.
 
-We run evals:
+<mark>We run evals:</mark>
 
 - Every time we change the prompt
 - Every time we change the model
@@ -2830,7 +2823,7 @@ We run evals:
 
 Without evals, we are flying blind. A change that "feels" better can actually make things worse for some user segment.
 
-Tools: OpenAI Evals, Promptfoo, Braintrust, Ragas (specifically for RAG).
+<mark>Tools: OpenAI Evals, Promptfoo, Braintrust, Ragas (specifically for RAG).</mark>
 
 For a RAG system, we evaluate the retrieval part and the generation part separately: did we find the right chunks, and did the LLM write a faithful and correct answer from them. We have a detailed blog on [How do you evaluate a RAG system?](https://outcomeschool.com/blog/rag-evaluation) that explains the metrics step by step.
 
@@ -2852,11 +2845,11 @@ But, here is the catch. The judge has biases, and we must handle them:
 - **Style bias:** The judge rewards a writing style (like bullet points) over actual content. We tell it exactly what style is expected.
 - **Self-preference bias:** The judge prefers answers from its own model family. We use a judge from a different family, or a panel of judges.
 
-Before trusting a judge in production, we check its scores against a small set of human-labeled examples. If the judge and the humans agree most of the time, we can trust it at scale.
+<mark>Before trusting a judge in production, we check its scores against a small set of human-labeled examples. If the judge and the humans agree most of the time, we can trust it at scale.</mark>
 
 ### Evaluating AI Agents
 
-Evaluating an agent is harder than evaluating an LLM. In [AI Agent Evaluation](https://outcomeschool.com/blog/ai-agent-evaluation), we must check not just the final answer, but also everything that happened in between - the plan, the tools picked, the order of calls, and the retries.
+<mark>Evaluating an agent is harder than evaluating an LLM. In [AI Agent Evaluation](https://outcomeschool.com/blog/ai-agent-evaluation), we must check not just the final answer, but also everything that happened in between - the plan, the tools picked, the order of calls, and the retries.</mark>
 
 Let me tabulate the differences between LLM Evaluation and AI Agent Evaluation for your better understanding.
 
@@ -2881,10 +2874,10 @@ The key metrics we track are **Task Success Rate** (the most important one), **T
 
 In AI, the prompt decides the behavior. A single word change in the prompt can shift the answer the model produces. So we must treat prompts the same way we treat code:
 
-- Version them in git
-- Test them with evals
-- Roll out new prompts gradually
-- Roll back if quality drops
+- <mark>Version them in git</mark>
+- <mark>Test them with evals</mark>
+- <mark>Roll out new prompts gradually</mark>
+- <mark>Roll back if quality drops</mark>
 
 A prompt management system stores:
 
@@ -2893,15 +2886,13 @@ A prompt management system stores:
 - The evals that pass on this version
 - Which models work with this version
 
-Tools: PromptLayer, Humanloop, LangSmith Prompts, Latitude.
+<mark>Tools</mark>: PromptLayer, Humanloop, LangSmith Prompts, Latitude.
 
-We never hardcode prompts in our application code in production. We pull them from the prompt management system, just like we pull config from a config service.
-
-A few prompt techniques come up again and again in production. [**Chain-of-Thought (CoT) Prompting**](https://outcomeschool.com/blog/how-does-chain-of-thought-prompting-work) asks the model to write out its reasoning steps before giving the final answer, which improves accuracy on multi-step problems but costs more output tokens. [**Self-Consistency Prompting**](https://outcomeschool.com/blog/self-consistency-prompting) asks the same question many times with sampling and picks the final answer that comes up the most, which makes the answer more reliable but costs one full LLM call per reasoning path. [**Tree of Thoughts**](https://outcomeschool.com/blog/how-does-tree-of-thoughts-work) goes one step further: the model explores many reasoning paths, judges each step, and backtracks from the bad ones, which helps on search-like problems but costs many more LLM calls. [**Prompt Chaining**](https://outcomeschool.com/blog/how-does-prompt-chaining-work) breaks one big task into smaller prompts, where the output of one prompt becomes the input of the next, so each step is small, testable, and reliable.
+<mark>We never hardcode prompts in our application code in production. We pull them from the prompt management system, just like we pull config from a config service.</mark>
 
 ### Programmatic Prompting with DSPy
 
-Now, let's see a different way to write prompts. A new approach is starting to replace hand-written prompts: **DSPy**, a framework from Stanford for programming language models instead of prompting them.
+Now, let's see a different way to write prompts. <mark>A new approach is starting to replace hand-written prompts: **DSPy**, a framework from Stanford for programming language models instead of prompting them.</mark>
 
 The idea behind DSPy is simple: instead of writing prompts as strings, we describe what we want using a typed **signature** (input fields and output fields), and DSPy compiles that into an actual prompt automatically. We can also let DSPy run an optimizer that tries many prompt variants on our eval set and picks the one with the highest score.
 
@@ -2925,7 +2916,7 @@ print(result.answer)
 
 There is no manually written prompt anywhere. DSPy generates one from the signature, and we can swap the underlying model or run a compiler to improve quality without changing the code.
 
-DSPy is not a replacement for prompt management - it is an alternative way to write the prompt itself. It is especially useful for complex pipelines (multi-step RAG, agents) where hand-tuning every prompt becomes painful.
+<mark>DSPy is not a replacement for prompt management - it is an alternative way to write the prompt itself. It is especially useful for complex pipelines (multi-step RAG, agents) where hand-tuning every prompt becomes painful.</mark>
 
 ## Cost Optimization
 
@@ -2933,27 +2924,27 @@ AI is expensive. Cost optimization is a daily activity.
 
 Common ways to reduce cost:
 
-### 1. Use a cheaper model when possible
+### 1. <mark>Use a cheaper model when possible</mark>
 
 Route easy queries to a cheaper model (like Haiku) and only use the expensive model (like Opus) for hard queries.
 
-### 2. Use prompt caching
+### 2. <mark>Use prompt caching</mark>
 
 For long system prompts, prompt caching cuts input cost by up to 90%.
 
-### 3. Use semantic cache
+### 3. <mark>Use semantic cache</mark>
 
 For repeated questions, semantic cache returns the saved answer without calling the LLM at all.
 
-### 4. Shorter outputs
+### 4. <mark>Shorter outputs</mark>
 
 Train users (with prompt instructions like "answer in 2 sentences") or hard limits (`max_tokens`) to keep outputs short. Output tokens are usually 4x to 5x more expensive than input tokens.
 
-### 5. Self-host smaller models
+### 5. <mark>Self-host smaller models</mark>
 
 For high-volume low-difficulty tasks (like classification or summarization of short text), self-host a small model on our own GPU. The fixed GPU cost can be cheaper than per-token API cost at scale. We have a detailed blog on [Open-Source LLM vs Closed LLM](https://outcomeschool.com/blog/open-source-llm-vs-closed-llm) that explains when to run an open model on our own servers and when to use a closed model through an API.
 
-### 6. Batch inference
+### 6. <mark>Batch inference</mark>
 
 For non-urgent jobs (like overnight batch processing), use batch APIs (OpenAI batch, Anthropic batch). These are usually 50% cheaper than real-time APIs.
 
