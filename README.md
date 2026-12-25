@@ -2328,7 +2328,7 @@ For most internal multi-agent systems (where all agents are in the same codebase
 
 ## Multimodal Systems
 
-So far, we have talked about text-only models. But modern AI systems work with images, audio, and video too. These are called [**multimodal**](https://outcomeschool.com/blog/multimodal-ai) systems. In simple words, a multimodal model can understand, and sometimes generate, more than one kind of data. Inside the model, each kind of data is converted into embeddings in a shared space, so that an image of a cat and the word "cat" land close together.
+So far, we have talked about text-only models. But modern AI systems work with images, audio, and video too. These are called [**multimodal**](https://outcomeschool.com/blog/multimodal-ai) systems. In simple words,<mark> a multimodal model can understand, and sometimes generate, more than one kind of data. Inside the model, each kind of data is converted into embeddings in a shared space, so that an image of a cat and the word "cat" land close together.</mark>
 
 Examples:
 
@@ -2339,19 +2339,19 @@ Examples:
 
 We have a detailed blog on [How does an LLM learn to understand speech with an audio encoder and adapter?](https://outcomeschool.com/blog/audio-encoder-and-adapter) that explains how an audio encoder and an adapter turn speech into tokens that an LLM can read.
 
-In a multimodal system, the system design has a few extra concerns.
+In a multimodal system, the system design has a <mark>few extra concerns which are listed below. </mark>
 
 ### Storage
 
-Images, audio, and video are big. We do not store them in our regular database. We store them in **blob storage** (AWS S3, Cloudflare R2) and keep only the URL or ID in the database.
+Images, audio, and video are big.<mark> We do not store them in our regular database. We store them in **blob storage** (AWS S3, Cloudflare R2) and keep only the URL or ID in the database.</mark>
 
 ### Pre-processing Pipeline
 
 Before sending media to the LLM, we usually:
 
-- Resize images (LLMs only need a certain resolution)
-- Convert formats (mp3 to wav for audio, mp4 to frames for video)
-- Compress to reduce token cost (some image models charge per pixel)
+- <mark>Resize images</mark> (LLMs only need a certain resolution)
+- <mark>Convert formats</mark> (mp3 to wav for audio, mp4 to frames for video)
+- <mark>Compress to reduce token cost</mark> (some image models charge per pixel)
 
 ### Token Cost
 
@@ -2369,13 +2369,13 @@ Generating an image or video is much slower than generating text. A video can ta
 
 Now, let's discuss voice AI. This is a special and increasingly important multimodal case. A voice AI app (like ChatGPT Voice, a phone-based support bot, or a meeting assistant) needs three things in real time:
 
-- **STT (Speech-to-Text):** Convert the user's voice into text.
-- **LLM:** Reason about the text and produce a response.
-- **TTS (Text-to-Speech):** Convert the response back into audio.
+- **STT (Speech-to-Text):** <mark>Convert the user's voice into text.</mark>
+- **LLM:** <mark>Reason about the text and produce a response.</mark>
+- **TTS (Text-to-Speech):** <mark>Convert the response back into audio.</mark>
 
 In a naive setup, we run STT to completion, then LLM to completion, then TTS to completion. The user hears nothing for several seconds. This feels broken.
 
-In production, we use **bidirectional streaming**: STT streams text out as the user speaks, the LLM starts thinking on partial input, and TTS streams audio out as soon as the first words are ready.
+In production, <mark>we use **bidirectional streaming**: STT streams text out as the user speaks, the LLM starts thinking on partial input, and TTS streams audio out as soon as the first words are ready.</mark>
 
 ```
                   bidirectional streaming
@@ -2384,6 +2384,7 @@ In production, we use **bidirectional streaming**: STT streams text out as the u
                                                        v
    User hears <-- TTS <-- partial audio <----------- response
 ```
+<mark> Below points are not really important related to voice AI and Edge AI if want and directly switch to Guardrails</mark>
 
 We have a detailed blog on [How does an ASR model produce partial and final transcripts?](https://outcomeschool.com/blog/partial-and-final-transcripts) that explains how a streaming ASR model sends quick partial transcripts while the user is still speaking, why those partial transcripts keep changing, how endpointing decides that a transcript is final, and how applications use both types of transcripts.
 
