@@ -1613,13 +1613,13 @@ Kafka shines when many independent consumers need to read the same stream of mes
 
 ## Rate Limiting in AI
 
-In regular APIs, we rate-limit by requests per second. Like 100 requests per minute per user. We have a detailed blog on [What is Rate Limiting in System Design?](https://outcomeschool.com/blog/rate-limiting) that explains the common rate limiting algorithms like token bucket and sliding window.
+<mark>In regular APIs, we rate-limit by requests per second. Like 100 requests per minute per user</mark>. We have a detailed blog on [What is Rate Limiting in System Design?](https://outcomeschool.com/blog/rate-limiting) that explains the common rate limiting algorithms like token bucket and sliding window.
 
 In AI, this is not enough. Two requests can be very different in cost. One request can be 100 tokens, another can be 100,000 tokens.
 
 So in AI, we rate-limit on multiple dimensions.
 
-### Tokens Per Minute (TPM)
+### <mark>Tokens Per Minute (TPM)</mark>
 
 We track how many tokens a user has used in the last minute and block them after a limit.
 
@@ -1627,7 +1627,7 @@ We track how many tokens a user has used in the last minute and block them after
 
 Same as before, but in addition to TPM.
 
-### Concurrent Requests
+### <mark>Concurrent Requests</mark>
 
 How many requests is a user running at the same time? This matters because LLM requests are long-running.
 
@@ -1641,7 +1641,7 @@ Here, we have rate-limited on tokens, requests, concurrency, and cost together. 
 
 ## AI Gateway
 
-In real production, our app does not call OpenAI, Anthropic, or our self-hosted vLLM directly. We put a single layer in between, called the **AI Gateway** (also called LLM Gateway). I will highly recommend treating the AI Gateway as one of the first pieces of infrastructure to build, because every other concern (cost, rate limiting, caching, guardrails, observability) becomes much easier once we have it.
+In real production, <mark>our app does not call OpenAI, Anthropic, or our self-hosted vLLM directly</mark>. We put a single layer in between, called the **AI Gateway** (also called LLM Gateway). I will highly recommend treating the AI Gateway as one of the first pieces of infrastructure to build, because every other concern (cost, rate limiting, caching, guardrails, observability) becomes much easier once we have it.
 
 Put simply, **an AI Gateway is a reverse proxy specialized for LLM traffic.**
 
@@ -1659,14 +1659,14 @@ A typical AI Gateway sits like this:
 
 What does the AI Gateway give us?
 
-- **Single endpoint, many models:** Our app calls one URL with a standard schema. The gateway figures out which provider and model to send it to. Switching from GPT-5.5 to Claude Opus 4.8 is a config change, not a code change.
-- **Multi-provider failover:** If OpenAI is down, the gateway falls back to Anthropic without our app even knowing.
-- **Centralized cost tracking:** Every call is tagged with user, team, feature, and request ID. Cost dashboards become trivial.
-- **Centralized rate limiting and quotas:** All the multi-dimensional rate limits (TPM, RPM, concurrent, cost-based) live here, not in every microservice.
-- **Centralized caching:** Prompt cache and semantic cache run inside the gateway.
-- **Centralized guardrails:** Input and output guardrails run as gateway policies. One place to enforce safety across the whole company.
-- **Audit logs:** Every prompt and response is logged for debugging and compliance.
-- **Observability:** Latency, token usage, errors, cache hit rates - all in one dashboard.
+- **<mark>Single endpoint, many models:</mark>** Our app calls one URL with a standard schema. The gateway figures out which provider and model to send it to. Switching from GPT-5.5 to Claude Opus 4.8 is a config change, not a code change.
+- **<mark>Multi-provider failover</mark>:** If OpenAI is down, the gateway falls back to Anthropic without our app even knowing.
+- **<mark>Centralized cost tracking:</mark>** Every call is tagged with user, team, feature, and request ID. Cost dashboards become trivial.
+- **<mark>Centralized rate limiting and quotas:</mark>** All the multi-dimensional rate limits (TPM, RPM, concurrent, cost-based) live here, not in every microservice.
+- **<mark>Centralized caching:</mark>** Prompt cache and semantic cache run inside the gateway.
+- **<mark>Centralized guardrails:</mark>** Input and output guardrails run as gateway policies. One place to enforce safety across the whole company.
+- **<mark>Audit logs:</mark>** Every prompt and response is logged for debugging and compliance.
+- **<mark>Observability:</mark>** Latency, token usage, errors, cache hit rates - all in one dashboard.
 
 Tools used: Portkey, LiteLLM, Kong AI Gateway, Envoy AI Gateway, TrueFoundry, AWS Bedrock (acts as a gateway too).
 
@@ -1685,7 +1685,7 @@ For RAG and semantic search, we need to embed lots of documents.
 
 If we have a million documents and each one has 10 chunks, we have 10 million embeddings to compute. This is a big batch job.
 
-The embedding pipeline looks like below:
+<mark>The embedding pipeline looks like below:</mark>
 
 ```
 Source Data (S3, DB, web)
@@ -1702,14 +1702,14 @@ Vector DB (store embeddings with metadata)
 
 This pipeline runs as a batch job in the background. We use:
 
-- Apache Spark or Dask (frameworks for processing huge datasets across many machines in parallel) for very large data
-- A worker queue like Celery (for Python) or BullMQ (for Node.js) for medium data
-- A simple script for small data
+- <mark>Apache Spark or Dask (frameworks for processing huge datasets across many machines in parallel) for very large data</mark>
+- <mark>A worker queue like Celery (for Python) or BullMQ (for Node.js) for medium data</mark>
+- <mark>A simple script for small data</mark>
 
 We also handle re-embedding:
 
-- When the source document changes, we re-embed the changed chunks.
-- When we change the embedding model, we re-embed everything.
+- When the source document changes, <mark>we re-embed the changed chunks.</mark>
+- When we change the embedding model,<mark>we re-embed everything.</mark>
 
 A good embedding pipeline is incremental. It only processes what is new or changed, not the whole dataset every time.
 
@@ -1770,7 +1770,7 @@ Every AI Agent, no matter how complex, has the same five core parts.
 
 **3. The Tools (the hands).** These are the actions the agent can take - search, calculate, read files, call APIs, send emails, run code. Each tool has a name, a description, and an input schema.
 
-**4. The [Memory](https://outcomeschool.com/blog/ai-agent-memory).** This is what lets the agent keep track of progress and avoid repeating work. Short-term memory is the conversation history of the current run. Long-term memory is anything we want the agent to remember across runs - user preferences, past decisions, learned facts. We will go deeper on memory in the next section.
+**4. The [Memory](https://outcomeschool.com/blog/ai-agent-memory).** This is what lets the agent keep track of progress and avoid repeating work. <mark>Short-term memory is the conversation history of the current run. Long-term memory is anything we want the agent to remember across runs - user preferences, past decisions, learned facts. We will go deeper on memory in the next section.</mark>
 
 **5. The Loop (the runtime).** This is the code that keeps the agent going. Send prompt to LLM. Read the LLM's response. If the LLM picked a tool, run that tool. Feed the result back. Repeat until the LLM says "done." The loop is what makes it an agent, not just a chatbot. The loop is also where tool calls actually happen - the LLM only decides which tool to use.
 
@@ -1895,22 +1895,22 @@ Computer-use agents work well for tasks like filling out forms, scraping data fr
 ### Common Failure Modes
 
 AI Agents are powerful, but they fail in specific ways:
-
+<mark>Below are failure modes and how can we avoid it.</mark>
 - **Infinite loops.** Set a hard limit on the number of steps.
 - **Wrong tool selection.** Write very clear tool descriptions. Every word in the description matters.
 - **Hallucinated actions.** Use native tool-use support from the LLM, and validate inputs before running the tool.
 - **Context overflow.** The conversation history grows too large to fit in the model's context window. Summarize older steps or drop stale observations.
 - **Premature stopping.** The agent gives up before finishing the task. Make the instructions clear about when the task is truly complete.
 
-Production-grade AI Agents are mostly about handling these failure modes well. Getting a single demo to work is easy. Keeping it stable across thousands of varied real user requests is the hard part.
+<mark>Production-grade AI Agents are mostly about handling these failure modes well. Getting a single demo to work is easy. Keeping it stable across thousands of varied real user requests is the hard part.</mark>
 
 ### AI Orchestration vs AI Agents
 
 Now, the next big question is: do we even need an agent? Many real AI products do not.
 
-[**AI Orchestration**](https://outcomeschool.com/blog/ai-orchestration) **is the process of coordinating multiple AI components, such as LLMs, tools, data sources, and agents, to work together to finish a complex task.** Think of it like a conductor in an orchestra. The conductor decides who plays when, who plays louder, and who stops.
+[**AI Orchestration**](https://outcomeschool.com/blog/ai-orchestration) **<mark>is the process of coordinating multiple AI components, such as LLMs, tools, data sources, and agents, to work together to finish a complex task.</mark>** Think of it like a conductor in an orchestra. The conductor decides who plays when, who plays louder, and who stops.
 
-The key difference is who controls the flow. In AI Orchestration, the developer defines the steps, and the LLM does the work inside each step. In an AI Agent, the LLM itself decides what to do next.
+The key difference is who controls the flow. <mark>In AI Orchestration, the developer defines the steps, and the LLM does the work inside each step. In an AI Agent, the LLM itself decides what to do next.</mark>
 
 Let me tabulate the differences between AI Orchestration and AI Agents for your better understanding.
 
@@ -1925,7 +1925,7 @@ Let me tabulate the differences between AI Orchestration and AI Agents for your 
 
 The common orchestration patterns are **Sequential** (step after step), **Parallel** (independent steps at the same time), **Conditional** (a branch based on the output), **Loop** (repeat until a check passes), and **Orchestrator-Worker** (one LLM splits the task and hands pieces to workers). A simple chain of steps like this is also called [Prompt Chaining](https://outcomeschool.com/blog/how-does-prompt-chaining-work), where the output of one prompt becomes the input of the next prompt.
 
-In real systems, we often use both together. We use AI Orchestration for the high-level flow, and an AI Agent inside one of the steps when that step is open-ended. **Start with a fixed workflow. Reach for an agent only when the steps cannot be known in advance.** We have a detailed blog on [What is an Agentic Workflow? AI Agent vs Workflow Explained](https://outcomeschool.com/blog/agentic-workflow) that explains this in depth.
+<mark>In real systems, we often use both together. We use AI Orchestration for the high-level flow, and an AI Agent inside one of the steps when that step is open-ended.</mark> **Start with a fixed workflow. Reach for an agent only when the steps cannot be known in advance.** We have a detailed blog on [What is an Agentic Workflow? AI Agent vs Workflow Explained](https://outcomeschool.com/blog/agentic-workflow) that explains this in depth.
 
 ### Loop Engineering
 
