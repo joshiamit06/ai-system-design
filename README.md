@@ -1997,7 +1997,7 @@ When the LLM decides to recommend a tool, it returns a structured output that na
 
 This is called [**function calling**](https://outcomeschool.com/blog/how-does-function-calling-work-in-llms) or **tool calling**. Both names mean the same thing. It is the foundation of all [agentic AI](https://outcomeschool.com/blog/agentic-ai-vs-generative-ai).
 
-**Note:** The LLM never runs the tool itself. It only returns the name of the tool and the arguments. Our code runs the tool. This is an important security boundary, because it means our code can validate every argument and refuse any action before it happens.
+**Note:** <mark>The LLM never runs the tool itself. It only returns the name of the tool and the arguments. Our code runs the tool. This is an important security boundary, because it means our code can validate every argument and refuse any action before it happens.</mark>
 
 In an agentic system, designing good tools is more important than the model choice. Bad tools (vague names, unclear parameters, noisy outputs) make even the smartest model behave badly.
 
@@ -2041,7 +2041,7 @@ MCP does not replace the APIs of these systems. An MCP server usually calls the 
 
 ### Why MCP matters for AI System Design
 
-Without MCP, every team writes its own tool layer. With MCP:
+<mark>Without MCP, every team writes its own tool layer. With MCP:</mark>
 
 - **Reuse:** We can plug into any of the thousands of existing MCP servers without writing integration code.
 - **Standard schema:** The tool descriptions, input schemas, and result formats are uniform.
@@ -2096,33 +2096,7 @@ Let me tabulate the differences between Agent Skills and MCP for your better und
 In real work, we use both together. MCP connects the agent to our issue tracker, and a Skill tells it how our team writes an issue. There is also a third piece built almost exactly like a Skill: [OKF (Open Knowledge Format)](https://outcomeschool.com/blog/what-is-okf-open-knowledge-format), which writes down the knowledge about our data as a folder of plain markdown files, so any agent knows what our tables actually mean.
 
 ## Structured Output
-
-Many times, we do not want free-form text from the LLM. We want a clean JSON object that we can use directly in our code.
-
-Example: We are building a resume parser. We want the LLM to read a resume and return:
-
-```json
-{
-  "name": "Amit Shekhar",
-  "email": "amit@example.com",
-  "skills": ["Python", "Go", "Kotlin"],
-  "experience_years": 10
-}
-```
-
-If we just ask the LLM "give me JSON", sometimes it returns proper JSON, sometimes it adds extra text like "Sure, here is the JSON:", and sometimes it returns broken JSON.
-
-To fix this, modern APIs support **structured output** (also called JSON mode or [constrained decoding](https://outcomeschool.com/blog/constrained-decoding)):
-
-- We send the schema we want.
-- The inference server forces the model to output only valid JSON that matches the schema.
-- We get back a guaranteed-parseable response.
-
-Examples: OpenAI's `response_format` with JSON Schema, Anthropic's tool-use mode, vLLM's guided decoding, Outlines library.
-
-The problem is solved. Now, the next step in our pipeline can trust the JSON without writing fragile parsers.
-
-Structured output is critical when the LLM output goes into the next step of a pipeline. Without it, we have to handle a lot of edge cases.
+Already covered in AI Engineer Agentic track notes
 
 ## Memory for AI Agents
 
@@ -2157,13 +2131,13 @@ AI Agent Memory is not a single thing. It is a stack of layers, each with a diff
 +--------------------------------------------+
 ```
 
-**Layer 1 - Context Window.** This is the text the LLM sees in a single call. It is the fastest memory because the LLM reads it directly. But it is also the smallest. Once it is full, older messages have to be dropped or summarized.
+**<mark>Layer 1 - Context Window.</mark>** This is the text the LLM sees in a single call. It is the fastest memory because the LLM reads it directly. But it is also the smallest. Once it is full, older messages have to be dropped or summarized.
 
-**Layer 2 - Short-Term Memory.** This is the scratchpad the agent uses during one task or session. It holds the plan, the current step, and the intermediate results. When the session ends, this memory is usually gone.
+**<mark>Layer 2 - Short-Term Memory.</mark>** This is the scratchpad the agent uses during one task or session. It holds the plan, the current step, and the intermediate results. When the session ends, this memory is usually gone.
 
-**Layer 3 - Long-Term Memory.** This is the persistent memory that survives across conversations and sessions. It stores user facts, preferences, past conversation summaries, and learned behaviors. This is what makes the agent feel like it "knows" the user. Within Long-Term Memory, there are further sub-types - **episodic** (past experiences), **semantic** (facts and concepts), and **procedural** (how to do things).
+**<mark>Layer 3 - Long-Term Memory.</mark>** This is the persistent memory that survives across conversations and sessions. It stores user facts, preferences, past conversation summaries, and learned behaviors. This is what makes the agent feel like it "knows" the user. Within Long-Term Memory, there are further sub-types - **episodic** (past experiences), **semantic** (facts and concepts), and **procedural** (how to do things).
 
-**Layer 4 - External Knowledge.** This is everything the agent can query but does not maintain - documents, databases, APIs, the web. The agent reads from these sources but does not write back to them as its own memory.
+**<mark>Layer 4 - External Knowledge.</mark>** This is everything the agent can query but does not maintain - documents, databases, APIs, the web. The agent reads from these sources but does not write back to them as its own memory.
 
 All four layers work together. The context window is the LLM's desk. Short-term memory is the notepad next to the desk. Long-term memory is the personal diary in the drawer. External knowledge is the library across the street. We want to keep our desk clean, our notepad organized, our diary trustworthy, and the library indexed.
 
@@ -2247,14 +2221,14 @@ This is exactly how ChatGPT feels personal across chats. We have a detailed blog
 
 One of the biggest mistakes is storing too much.
 
-**Store this:**
+**<mark>Store this:</mark>**
 
 - Stable user facts (name, role, language, timezone).
 - Strong preferences (prefers short answers, wants code in Python).
 - Outcomes of past tasks (what worked, what failed).
 - Decisions that shape future work (architecture choices, policies, constraints).
 
-**Do not store this:**
+**<mark>Do not store this</mark>:**
 
 - Every single message. The context window already has the live conversation.
 - Low-signal chit-chat ("hi", "thanks", "ok").
@@ -2265,109 +2239,10 @@ In simple words:
 
 **Store what will matter next week. Skip what only matters for the next minute.**
 
-Tools like Mem0, Letta (formerly MemGPT), and Zep are built specifically to manage agent memory.
+<mark>Tools like Mem0, Letta (formerly MemGPT), and Zep are built specifically to manage agent memory.</mark>
 
 ## Multi-Agent Systems
-
-Sometimes a single agent is not enough. The task is too big, the system prompt grows too long, or the tool count becomes hard to manage. Then we move to a **[Multi-Agent System](https://outcomeschool.com/blog/multi-agent-systems)** - a group of LLM-driven agents, each with its own role, that work together on a shared task. We have a detailed blog on [AI Agent vs Agentic AI](https://outcomeschool.com/blog/ai-agent-vs-agentic-ai) that explains when a single AI Agent is enough and when we need many agents working together.
-
-In simple words:
-
-**Multi-Agent System = Specialized Agents + A Way to Communicate + A Way to Coordinate.**
-
-Think of a Multi-Agent System like a movie production crew. The director decides what to shoot. The cinematographer handles the camera. The actors perform. The editor puts it all together. No one person does everything. Each specialist owns their piece. The movie that comes out is something no single person could have made alone.
-
-A single agent is a solo chef. A multi-agent system is the full restaurant - kitchen, dining room, host, and all.
-
-### The Three Pillars
-
-Every multi-agent system rests on three pillars. Remove any one, and it falls apart.
-
-**Pillar 1: Specialization.** Each agent has a focused role. One agent is the researcher. Another is the writer. Another is the reviewer. This keeps each agent's system prompt small. The tool set stays relevant. The behavior stays reliable.
-
-**Pillar 2: Communication.** Agents must be able to share information. We do this through messages, shared memory, or structured handoffs. Without communication, the agents cannot build on each other's work. We have a detailed blog on [how AI Agents communicate](https://outcomeschool.com/blog/how-ai-agents-communicate) that explains the message format and the protocols.
-
-**Pillar 3: Coordination.** Someone has to decide who goes next. Someone has to decide when the task is done. This can be a dedicated orchestrator agent, a fixed workflow, or a set of routing rules.
-
-### Common Agent Roles
-
-Most multi-agent systems reuse a small set of roles:
-
-- **Orchestrator:** Receives the user request, breaks it into subtasks, delegates them, and combines the results.
-- **Worker:** A specialist agent that does one kind of task well (researcher, writer, coder, data analyst).
-- **Router:** Looks at a request and decides which worker should handle it.
-- **Planner:** Produces a step-by-step plan that the workers then execute.
-- **Critic or Reviewer:** Checks another agent's output for quality, safety, or correctness.
-- **Tool Specialist:** Owns the prompting strategy and schema knowledge for a specific tool or data source (for example, a "database agent" that knows the schema deeply and writes good SQL).
-
-### A Concrete Example: Customer Support
-
-Suppose we want a system that handles customer support emails. We can split the work across four agents:
-
-- The **Orchestrator** receives a customer email like "I want a refund for my last order, it arrived damaged".
-- It hands off the lookup to a **Researcher Worker** that pulls the order details, the return policy, and the customer's account history.
-- It hands the gathered notes to a **Writer Worker** that drafts a personalized reply.
-- It hands the draft to a **Critic** that checks for tone, accuracy, and policy compliance, and sends it back for revisions if needed.
-- Once the Critic approves, the Orchestrator sends the final reply to the customer.
-
-```
-Customer Email
-    |
-    v
-Orchestrator
-    |
-    v
-Researcher --> notes
-    |
-    v
-Writer --> draft
-    |
-    v
-Critic --> approve or revise
-    |
-    v
-Final Reply
-```
-
-Four agents, each with one job. The Researcher does not know about writing replies. The Writer does not know about looking up customer data. The Critic does not know about drafting from scratch. Each agent has a small, focused system prompt. A single agent trying to juggle all four jobs would be less reliable.
-
-### Coordination Patterns
-
-There are five common patterns for how agents run.
-
-```
-Sequential:    A -> B -> C -> D
-
-Parallel:      Request
-                 |
-             +---+---+
-             |   |   |
-             A   B   C
-             |   |   |
-             +---+---+
-                 |
-              Merge -> Response
-
-Router:        Request -> Router -> (A or B or C)
-
-Hierarchical:       Orchestrator
-                    /     |     \
-                   A      B      C
-
-Graph:          A <--> B
-                ^      ^
-                v      v
-                C <--> D
-                (any agent can call any other)
-```
-
-- **Sequential:** Agents run one after another. Each agent builds on the previous one's output. Simple. Easy to debug. Slow if the steps could run in parallel.
-- **Parallel:** Multiple agents work at the same time on independent subtasks. Results are merged at the end. Fast - but only when the subtasks are truly independent.
-- **Router:** A router agent picks which worker handles each request. Good when requests fall into a few distinct categories.
-- **Hierarchical:** An orchestrator delegates to workers, who can themselves delegate to sub-workers. Looks very much like how a real company org chart works.
-- **Graph or Network:** Any agent can call any other based on the task at hand. Maximum flexibility - but harder to debug.
-
-These patterns range from fixed workflows on one end (Sequential, Parallel) to fully dynamic agent-driven control on the other (Graph). Most systems sit somewhere in the middle.
+Already covered in AI Engineer Agentic track notes
 
 ### AI SubAgents
 
@@ -2390,45 +2265,28 @@ The flow is simple. The main agent breaks the task into pieces, sends each piece
 
 ### Trade-offs
 
-Multi-agent systems are more powerful for complex tasks, but they cost more in latency, tokens, and debugging effort. Common mistakes include agents talking too much without making progress, error propagation across agents, and runaway critic loops that never converge.
-
-Let me tabulate the differences between a Single Agent and a Multi-Agent System for your better understanding so that you can decide which one to use based on your use case.
-
-| Property                 | Single Agent                                  | Multi-Agent System                           |
-| ------------------------ | --------------------------------------------- | -------------------------------------------- |
-| Complexity               | Low                                           | High                                         |
-| System prompt            | One, can get long                             | Many, each focused                           |
-| Tool count per agent     | All tools on one                              | Split across agents                          |
-| Parallelism              | Limited (parallel tool calls within one turn) | Natural for independent agent work           |
-| Debugging                | Easier (one loop)                             | Harder (many loops, handoffs)                |
-| Latency                  | Lower for simple tasks                        | Higher with handoffs, lower with parallelism |
-| Cost                     | Lower                                         | Higher                                       |
-| Quality on complex tasks | Can degrade as tools grow                     | Scales better with specialization            |
-| Failure modes            | Fails as a unit                               | Partial failure or cascading errors          |
-| Best for                 | Short, focused tasks                          | Complex, multi-skill tasks                   |
-
 The rule of thumb is simple: **start with a single agent. Move to multi-agent only when the single agent clearly cannot do the job. When we do, add the smallest number of agents that solves the problem.**
 
 Frameworks like LangGraph and AutoGen handle much of the wiring, so we do not have to build the orchestration layer from scratch.
 
 ### A2A (Agent2Agent Protocol)
 
-Now, let's see what happens when agents cross organizational boundaries. When all our agents live in the same codebase and use the same framework, communication is easy. But what if our agents are built by different teams, in different frameworks, by different vendors? How do they talk to each other?
+Now, let's see what happens when agents cross organizational boundaries. <mark>When all our agents live in the same codebase and use the same framework, communication is easy. But what if our agents are built by different teams, in different frameworks, by different vendors? How do they talk to each other?</mark>
 
 So, here comes **A2A (Agent2Agent Protocol)** to the rescue. A2A is an open standard introduced by Google in 2025 (now under the Linux Foundation) for cross-vendor agent communication. More than 50 companies (Atlassian, Cohere, Salesforce, SAP, Workday, etc.) support it.
 
-Simply put, **A2A is a standard way for one agent to talk to another agent, even if they are built by different teams or vendors.**
+Simply put, **<mark>A2A is a standard way for one agent to talk to another agent, even if they are built by different teams or vendors.</mark>**
 
-A2A treats other agents as **black-box agents**: each agent exposes what it can do, but does not reveal its internal logic, prompts, or tools. This is like calling a REST API for a service we did not write - we just know what the service does and how to talk to it.
+<mark>A2A treats other agents as **black-box agents**: each agent exposes what it can do, but does not reveal its internal logic, prompts, or tools. This is like calling a REST API for a service we did not write - we just know what the service does and how to talk to it.</mark>
 
 ### How A2A works
 
-Each A2A agent publishes an **Agent Card**, which is a small JSON document describing:
+<mark>Each A2A agent publishes an **Agent Card**, which is a small JSON document describing:</mark>
 
-- The agent's name and description
-- The skills it offers (with input and output schemas)
-- The endpoint to connect to
-- The authentication and streaming modes it supports
+- <mark>The agent's name and description</mark>
+- <mark>The skills it offers (with input and output schemas)</mark>
+- <mark>The endpoint to connect to</mark>
+- <mark>The authentication and streaming modes it supports</mark>
 
 Other agents discover the Agent Card, decide if this agent is the right one for the task, and then send a request using **JSON-RPC over HTTP** (a simple way to call a function on another machine by sending a small JSON message that names the function and its arguments).
 
@@ -2444,12 +2302,12 @@ We have a detailed blog on [How does the Agent-to-Agent (A2A) Protocol work?](ht
 
 This is the question that comes up most often, so let's address it.
 
-- **MCP** is for connecting an agent to **tools and data sources** (databases, APIs, file systems).
-- **A2A** is for connecting an agent to **other agents** as peers.
+- **MCP** <mark>is for connecting an agent to **tools and data sources** (databases, APIs, file systems).</mark>
+- **A2A** <mark>is for connecting an agent to **other agents** as peers.</mark>
 
 Both are open standards. They are complementary, not competing.
 
-A modern AI System Design often uses both: MCP for the tools layer, A2A for the multi-agent layer.
+<mark>A modern AI System Design often uses both: MCP for the tools layer, A2A for the multi-agent layer.</mark>
 
 ```
 +---------+    A2A    +---------+    A2A    +---------+
