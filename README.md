@@ -3071,7 +3071,7 @@ The main objective of this step is to understand the problem and the requirement
 
 Before jumping into the solution, it is crucial to fully understand the problem statement, so we need to ask some clarification questions from the interviewer.
 
-The following are some clarification questions for the Customer Support Chatbot:
+<mark>The following are some clarification questions for the Customer Support Chatbot:</mark>
 
 **Candidate:** What kind of questions will users ask?
 **Interviewer:** Mostly product usage, billing, and account-related questions.
@@ -3124,7 +3124,7 @@ For our example, we will have the following:
 - **Help center articles:** 500 articles, around 200k words. This is the main source of truth. We will index these in a vector DB.
 - **Past chat conversations:** 1 year of human support chats. Used for evaluation (to test if the bot answers correctly) and for finding common questions.
 - **User and account data:** Pulled from the main DB. Used to personalize answers like "Your current plan is...".
-- **Eval set:** 200 hand-picked questions with expected answers. Used to test the system every time we change something.
+- **Eval set:** <mark>200 hand-picked questions with expected answers. Used to test the system every time we change something.</mark>
 
 We also do data cleaning:
 
@@ -3139,7 +3139,7 @@ The next step is Architecture Design.
 
 This step is the heart of the discussion.
 
-For our Customer Support Chatbot, the architecture looks like below:
+<mark>For our Customer Support Chatbot, the architecture looks like below:</mark>
 
 ```
 User -> Backend -> Embedding Model -> Vector DB (top 50 chunks)
@@ -3154,7 +3154,7 @@ User -> Backend -> Embedding Model -> Vector DB (top 50 chunks)
                                        Streamed Response
 ```
 
-Components:
+<mark>Components:</mark>
 
 - **Chunker:** Recursive chunking with 500 tokens per chunk and 50 tokens overlap.
 - **Embedding Model:** A small, fast embedding model.
@@ -3165,7 +3165,7 @@ Components:
 - **Caching:** Prompt cache for the system prompt. Semantic cache for repeated questions.
 - **Streaming:** SSE for the chat UI.
 - **Storage:** PostgreSQL for users, conversations, and feedback. pgvector for embeddings.
-- **Async:** No long-running tasks here. Everything is real-time.
+- **Async:** <mark>No long-running tasks here. Everything is real-time.</mark>
 
 It is time to discuss the Model Selection and Prompting.
 
@@ -3173,7 +3173,7 @@ It is time to discuss the Model Selection and Prompting.
 
 Here, we pick the LLM, the embedding model, and the reranker. We also write the system prompt.
 
-Model picks:
+<mark>Model picks:</mark>
 
 - **Main chat model:** Haiku 4.5 (cheap and fast). Good enough for 90% of queries.
 - **Fallback chat model:** Sonnet 4.6 for hard queries (when the main model says "I do not know").
@@ -3196,7 +3196,7 @@ Question:
 {user_question}
 ```
 
-Prompt-engineering choices:
+<mark>Prompt-engineering choices:</mark>
 
 - "Use only the context" forces grounding, which reduces hallucinations.
 - "If the context does not have the answer, reply with 'I do not know'" reduces made-up answers and triggers escalation.
@@ -3208,7 +3208,7 @@ The next step is Evaluation.
 
 Before going live, we test the system on our eval set of 200 hand-picked questions.
 
-Eval techniques used:
+<mark>Eval techniques used:</mark>
 
 - **LLM-as-a-judge:** Compare the bot's answer with the expected answer using a stronger model.
 - **Faithfulness check:** Use Ragas to check if the answer is grounded in the retrieved context.
@@ -3222,7 +3222,7 @@ Now, it is time to discuss the Deployment and Serving.
 
 ### Step 7: Deployment and Serving
 
-Now we ship the system.
+<mark>Now we ship the system.</mark>
 
 - **Inference:** Use the model API. No self-hosted GPU at this scale. Auto scaling is handled by the provider.
 - **API Gateway:** A single endpoint for the chat. Rate limiting per user (50 messages per day, 10000 tokens per minute).
@@ -3238,7 +3238,7 @@ The final step is Monitoring.
 
 Once the system is live, we cannot just walk away. We monitor it continuously.
 
-We track:
+<mark>We track:</mark>
 
 - **Latency:** TTFT, total response time, tokens per second.
 - **Cost:** Tokens per user, cost per day, cost per feature.
@@ -3248,7 +3248,7 @@ We track:
 - **Drift:** Are user questions changing over time? Are the help center articles drifting from reality? We have a detailed blog on [How do data drift and concept drift differ?](https://outcomeschool.com/blog/data-drift-vs-concept-drift).
 - **Tool / Retrieval health:** Is hybrid search returning relevant chunks? Is the reranker improving things?
 
-We set alerts on:
+<mark>We set alerts on:</mark>
 
 - Daily cost goes above $200.
 - Average latency goes above 3 seconds.
